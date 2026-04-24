@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+
+  cors:
+    url:
+      - "http://localhost:3000"
+      - "http://localhost:8080"
+
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            api-produto:
+              - uri: http://localhost:8083
+              - uri: http://localhost:8084 # Instância imaginária para demonstrar o balanceamento
+
+    gateway:
+      routes:
+        # Rota 1: Tudo que for /login/** vai para a porta 8081 (Público)
+        - id: login
+          uri: http://localhost:8085
+          predicates:
+            - Path=/fatec/login/**
+
+        # Rota 2: Tudo que for /clientes/** vai para a porta 8082 (Protegido)
+        - id: cliente
+          uri: http://localhost:8082
+          predicates:
+            - Path=/clientes/**
+
+        # Rota 3: Tudo que for /produtos/** ou /vendas/** vai para o Balanceador de Carga
+        - id: produto
+          uri: lb://produto
+          predicates:
+            - Path=/produtos/**, /vendas/**
+          filters:
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY, SERVICE_UNAVAILABLE, NOT_FOUND
+                methods: GET, POST
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+                  basedOnPreviousValue: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
