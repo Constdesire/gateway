@@ -42,7 +42,7 @@ spring:
               args:
                 retries: 3
                 statuses: BAD_GATEWAY, SERVICE_UNAVAILABLE, NOT_FOUND
-                methods: GET, POST
+                methods: GET, POST, PUT, DELETE
                 backoff:
                   firstBackoff: 10ms
                   maxBackoff: 50ms
