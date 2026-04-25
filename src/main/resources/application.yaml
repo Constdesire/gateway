@@ -17,25 +17,24 @@ spring:
           instances:
             api-produto:
               - uri: http://localhost:8083
-              - uri: http://localhost:8084 # Instância imaginária para demonstrar o balanceamento
+              - uri: http://localhost:8084
 
     gateway:
       routes:
-        # Rota 1: Tudo que for /login/** vai para a porta 8081 (Público)
         - id: login
           uri: http://localhost:8085
           predicates:
             - Path=/fatec/login/**
 
-        # Rota 2: Tudo que for /clientes/** vai para a porta 8082 (Protegido)
+
         - id: cliente
           uri: http://localhost:8082
           predicates:
             - Path=/clientes/**
 
-        # Rota 3: Tudo que for /produtos/** ou /vendas/** vai para o Balanceador de Carga
+
         - id: produto
-          uri: lb://produto
+          uri: lb://api-produto
           predicates:
             - Path=/produtos/**, /vendas/**
           filters:
